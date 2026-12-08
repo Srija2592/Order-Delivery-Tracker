@@ -227,6 +227,59 @@ The AI service exposes:
 - `POST /chat`
 - Interactive Swagger docs at `/docs`
 
+### OpenSearch Order Search API
+
+The main backend provides an API to search indexed orders using OpenSearch.
+
+**Endpoint**
+
+`GET /api/orders/search`
+
+**Supported query parameters**
+
+| Parameter | Description |
+|---|---|
+| `orderId` | Search by exact order ID |
+| `status` | Search by exact order status |
+| `truckId` | Search by assigned truck ID |
+
+At least one search parameter is required. Requests without filters return HTTP `400 Bad Request`.
+
+**Examples**
+
+Search by order ID:
+
+```http
+GET http://localhost:8080/api/orders/search?orderId=ORDER107
+```
+
+Search by status:
+
+```http
+GET http://localhost:8080/api/orders/search?status=In%20Transit
+```
+
+Search by truck ID:
+
+```http
+GET http://localhost:8080/api/orders/search?truckId=TRUCK111
+```
+
+Combine multiple filters:
+
+```http
+GET http://localhost:8080/api/orders/search?status=In%20Transit&truckId=TRUCK111
+```
+
+**Implementation details**
+
+- Uses the OpenSearch Java client.
+- Builds exact-match `term` queries for the supplied filters.
+- Combines multiple filters using a Boolean `filter` query.
+- Returns matching indexed order documents.
+- Search results reflect asynchronously indexed order events, so a newly created order may take a short time to become searchable.
+
+
 ## Security
 
 - Never commit MongoDB credentials, Kafka credentials, Gemini/OpenRouteService API keys, JWT private keys, or local `.env` files.
